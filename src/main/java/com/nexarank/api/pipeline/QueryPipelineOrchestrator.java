@@ -94,6 +94,8 @@ public class QueryPipelineOrchestrator {
             result = passthrough(query, engineType, System.currentTimeMillis() - start);
         }
 
+        mergeExtraction(ctx, result);
+
         log.debug("Pipeline complete query='{}' stages={} took={}ms",
             query, ctx.getTraces().size(), System.currentTimeMillis() - start);
 
@@ -101,6 +103,24 @@ public class QueryPipelineOrchestrator {
     }
 
     // ── Internal ──────────────────────────────────────────────────────────────
+
+    /**
+     * NR-TBD: FILTER_EXTRACTION / LLM_CATEGORY_INFERENCE run in PRE_QUERY, but
+     * the EnrichedQuery is only built later by RuleApplicationStage (or the
+     * passthrough fallback) — so their output is attached here, once, for every
+     * path, whether or not any merch rule matched.
+     */
+    private void mergeExtraction(PipelineContext ctx, EnrichedQuery result) {
+        if (ctx.getExtractedFilters() != null && !ctx.getExtractedFilters().isEmpty()) {
+            result.setExtractedFilters(ctx.getExtractedFilters());
+        }
+        if (!ctx.getInferredBoosts().isEmpty()) {
+            List<EnrichedQuery.BoostInstruction> boosts = new java.util.ArrayList<>();
+            if (result.getBoosts() != null) boosts.addAll(result.getBoosts());
+            boosts.addAll(ctx.getInferredBoosts());
+            result.setBoosts(boosts);
+        }
+    }
 
     private void runGroup(List<PipelineStage> stages, PipelineContext ctx) {
         for (PipelineStage stage : stages) {

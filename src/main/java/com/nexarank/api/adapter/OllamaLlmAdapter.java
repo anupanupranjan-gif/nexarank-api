@@ -168,6 +168,28 @@ public class OllamaLlmAdapter implements LlmPort {
         }
     }
 
+    @Override
+    public String complete(String prompt, LlmConfig config, double temperature, int maxTokens) {
+        try {
+            String body = mapper.writeValueAsString(Map.of(
+                "model",  config.getModel(),
+                "prompt", prompt,
+                "stream", false,
+                "options", Map.of(
+                    "temperature", temperature,
+                    "num_predict", maxTokens
+                )
+            ));
+            String response = post(config.getEndpoint() + "/api/generate", body, config);
+            if (response == null || response.isBlank()) return null;
+            String text = mapper.readTree(response).path("response").asText("").trim();
+            return text.isBlank() ? null : text;
+        } catch (Exception e) {
+            log.warn("Ollama completion failed: {}", e.getMessage());
+            return null;
+        }
+    }
+
     // ── HTTP helpers (HttpURLConnection, same pattern as ElasticsearchAdapter) ──
 
     private String get(String url, LlmConfig config) throws Exception {

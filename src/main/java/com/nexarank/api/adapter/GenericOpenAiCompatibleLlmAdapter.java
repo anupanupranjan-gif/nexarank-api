@@ -114,7 +114,13 @@ public class GenericOpenAiCompatibleLlmAdapter implements LlmPort {
         return raw.isBlank() ? null : raw;
     }
 
-    /** Shared chat-completions call backing both rewrite() and classify(). */
+    @Override
+    public String complete(String prompt, LlmConfig config, double temperature, int maxTokens) {
+        String content = chatComplete(prompt, config, temperature, maxTokens);
+        return content == null ? null : content.trim();
+    }
+
+    /** Shared chat-completions call backing rewrite(), classify() and complete(). */
     private String chatComplete(String prompt, LlmConfig config, double temperature, int maxTokens) {
         try {
             Map<String, Object> body = Map.of(

@@ -2,6 +2,7 @@
 package com.nexarank.api.pipeline;
 
 import com.nexarank.api.model.EnrichedQuery;
+import com.nexarank.api.model.ExtractedFilters;
 import com.nexarank.api.model.MerchRule;
 
 import java.util.ArrayList;
@@ -131,6 +132,17 @@ public class PipelineContext {
     public void putMetadata(String key, Object val)      { metadata.put(key, val); }
     public Object getMetadata(String key)                { return metadata.get(key); }
     private String preRewriteQuery;
+
+    // NR-TBD: hard filters from FILTER_EXTRACTION, and soft boosts from
+    // LLM_CATEGORY_INFERENCE. Both are merged into the final EnrichedQuery by
+    // QueryPipelineOrchestrator, independent of whether any rule matched.
+    private ExtractedFilters extractedFilters;
+    private final List<EnrichedQuery.BoostInstruction> inferredBoosts = new ArrayList<>();
+
+    public ExtractedFilters getExtractedFilters() { return extractedFilters; }
+    public void setExtractedFilters(ExtractedFilters f) { this.extractedFilters = f; }
+    public List<EnrichedQuery.BoostInstruction> getInferredBoosts() { return inferredBoosts; }
+    public void addInferredBoost(EnrichedQuery.BoostInstruction b) { inferredBoosts.add(b); }
 
     public String getPreRewriteQuery() { return preRewriteQuery != null ? preRewriteQuery : currentQuery; }
     public void setPreRewriteQuery(String q) { this.preRewriteQuery = q; }

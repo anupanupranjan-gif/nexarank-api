@@ -93,6 +93,7 @@ public class LlmConfig {
     public static final String PROMPT_KEY_SUGGESTION = "suggestion";
     public static final String PROMPT_KEY_ZERO_RESULT_RECOVERY = "zero_result_recovery";
     public static final String PROMPT_KEY_JUDGMENT = "judgment";
+    public static final String PROMPT_KEY_CATEGORY_INFERENCE = "category_inference";
 
     /**
      * Default text for each prompt key, used whenever promptTemplates has no
@@ -143,7 +144,16 @@ public class LlmConfig {
             "FAIR: loosely related, would not fully satisfy the search.\n" +
             "BAD: not relevant to the search at all.\n" +
             "Respond with only the single label word.\n\n" +
-            "Query: %s\nProduct: {{PRODUCT}}\nLabel:"
+            "Query: %s\nProduct: {{PRODUCT}}\nLabel:",
+
+            // NR-TBD: %s is the query, {{CATEGORIES}} is replaced with a "- value"
+            // bullet list of the catalog's own category values. The answer is only
+            // used if it exactly names one of those values.
+            PROMPT_KEY_CATEGORY_INFERENCE,
+            "Which store category best fits this product search? " +
+            "Choose ONE from the list, or NONE if unsure.\n" +
+            "Categories:\n{{CATEGORIES}}\n\n" +
+            "Search: %s\nCategory:"
     );
 
     /** Returns the configured override for {@code key}, or its default when unset/blank. */
