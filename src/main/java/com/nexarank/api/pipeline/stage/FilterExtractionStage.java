@@ -102,7 +102,7 @@ public class FilterExtractionStage implements PipelineStage {
 
             long took = System.currentTimeMillis() - start;
             if (filters.isEmpty()) {
-                context.addTrace(name(), input, "no filters found", took, false);
+                context.addTrace(name(), input, "no price, rating or brand in the query", took, true);
                 return;
             }
 

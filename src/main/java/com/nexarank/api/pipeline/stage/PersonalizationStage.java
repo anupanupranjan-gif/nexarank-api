@@ -57,7 +57,7 @@ public class PersonalizationStage implements PipelineStage {
         }
 
         if (context.getSessionId() == null || context.getSessionId().isBlank()) {
-            context.addTrace(name(), "no sessionId", "skipped", 0, true);
+            context.addTrace(name(), "no sessionId", "skipped (no session ID on the request)", 0, true);
             return;
         }
 

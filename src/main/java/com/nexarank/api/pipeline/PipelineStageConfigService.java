@@ -55,6 +55,30 @@ public class PipelineStageConfigService {
      * PipelineStage bean (ZERO_RESULT_RECOVERY runs outside the orchestrator's
      * own loop — see LlmZeroResultRecoveryService). Same 30s cache as applyOverrides.
      */
+    public record StagePlan(PipelineStage stage, boolean enabled, int order) {}
+
+    /**
+     * NR-209: every stage with its effective enabled flag and order — same
+     * overrides as {@link #applyOverrides}, but disabled stages are kept so the
+     * Pipeline Editor preview can report them.
+     */
+    public List<StagePlan> plan(List<PipelineStage> defaultStages, String tenantId, String projectId) {
+        Map<String, StageOverride> overrides = overridesFor(tenantId, projectId);
+        return defaultStages.stream()
+                .map(s -> {
+                    StageOverride o = overrides.get(s.name());
+                    return new StagePlan(s, o == null || o.enabled(), o != null ? o.order() : s.defaultOrder());
+                })
+                .sorted(Comparator.comparingInt(StagePlan::order))
+                .toList();
+    }
+
+    /** Configured order of a stage, or {@code fallback} when it has no config row. */
+    public int orderOf(String stageName, String tenantId, String projectId, int fallback) {
+        StageOverride o = overridesFor(tenantId, projectId).get(stageName);
+        return o != null ? o.order() : fallback;
+    }
+
     public boolean isEnabled(String stageName, String tenantId, String projectId) {
         return overridesFor(tenantId, projectId)
                 .getOrDefault(stageName, StageOverride.DEFAULT_ENABLED)

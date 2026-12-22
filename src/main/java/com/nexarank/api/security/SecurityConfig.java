@@ -153,6 +153,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/suggestions/**").hasAnyRole("ADMIN", "APPROVER", "MERCHANDISER")
                 // pipeline config — stopwords, stage config
                 .requestMatchers(HttpMethod.GET, "/api/v1/pipeline/**").hasAnyRole("VIEWER", "MERCHANDISER", "APPROVER", "ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/pipeline/preview").hasAnyRole("VIEWER", "MERCHANDISER", "APPROVER", "ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/pipeline/stages/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/pipeline/stopwords/**").hasAnyRole("MERCHANDISER", "APPROVER", "ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/pipeline/stopwords/bulk").hasAnyRole("MERCHANDISER", "APPROVER", "ADMIN")

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Anup Ranjan. Licensed under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
 package com.nexarank.api.controller;
 
+import com.nexarank.api.pipeline.PipelinePreview;
+import com.nexarank.api.pipeline.QueryPipelineOrchestrator;
 import com.nexarank.api.security.TenantContext;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,9 +22,30 @@ import java.util.Map;
 public class PipelineConfigController {
 
     private final JdbcTemplate jdbc;
+    private final QueryPipelineOrchestrator orchestrator;
 
-    public PipelineConfigController(JdbcTemplate jdbc) {
+    public PipelineConfigController(JdbcTemplate jdbc, QueryPipelineOrchestrator orchestrator) {
         this.jdbc = jdbc;
+        this.orchestrator = orchestrator;
+    }
+
+    /**
+     * NR-209: POST /api/v1/pipeline/preview — body {query, sessionId?, selectedFacets?}.
+     * Runs the real pipeline for the caller's project and returns the enrich
+     * result plus a per-stage report (ran / not needed / disabled / error).
+     */
+    @PostMapping("/preview")
+    public ResponseEntity<PipelinePreview> preview(@RequestBody Map<String, Object> body) {
+        String query = body.get("query") instanceof String q ? q : "";
+        String sessionId = body.get("sessionId") instanceof String sid && !sid.isBlank() ? sid : null;
+        Map<String, String> facets = null;
+        if (body.get("selectedFacets") instanceof Map<?, ?> raw) {
+            facets = new java.util.HashMap<>();
+            for (Map.Entry<?, ?> e : raw.entrySet()) {
+                if (e.getKey() != null && e.getValue() != null) facets.put(e.getKey().toString(), e.getValue().toString());
+            }
+        }
+        return ResponseEntity.ok(orchestrator.preview(query, null, "search-results", sessionId, facets));
     }
 
     @GetMapping("/stages")

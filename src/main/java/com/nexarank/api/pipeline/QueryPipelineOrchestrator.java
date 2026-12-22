@@ -62,6 +62,72 @@ public class QueryPipelineOrchestrator {
     public EnrichedQuery execute(String query, String engineType, String zone,
                                   String sessionId,
                                   java.util.Map<String, String> selectedFacets) {
+        return run(query, engineType, zone, sessionId, selectedFacets).getEnrichedQuery();
+    }
+
+    /**
+     * NR-209: run the pipeline exactly as {@link #execute} does, and report what
+     * every ENABLED stage did, in execution order — including stages that had
+     * nothing to do for this query. Disabled stages are left out. Same side
+     * effects as a real enrich (fired counts, A/B impressions, synonym counts).
+     */
+    public PipelinePreview preview(String query, String engineType, String zone,
+                                   String sessionId,
+                                   java.util.Map<String, String> selectedFacets) {
+        long start = System.currentTimeMillis();
+        PipelineContext ctx = run(query, engineType, zone, sessionId, selectedFacets);
+        long totalMs = System.currentTimeMillis() - start;
+
+        java.util.Map<String, List<PipelineContext.StageTrace>> traces = new java.util.LinkedHashMap<>();
+        for (PipelineContext.StageTrace t : ctx.getTraces()) {
+            traces.computeIfAbsent(t.stageName(), k -> new java.util.ArrayList<>()).add(t);
+        }
+
+        String tenantId = ctx.getTenantId(), projectId = ctx.getProjectId();
+        List<PipelinePreview.StageReport> reports = new java.util.ArrayList<>();
+        for (List<PipelineStage> group : List.of(preQueryStages, ruleStages, postQueryStages)) {
+            for (PipelineStageConfigService.StagePlan p : stageConfigService.plan(group, tenantId, projectId)) {
+                if (p.enabled()) reports.add(report(p, traces.get(p.stage().name())));
+            }
+        }
+
+        // ZERO_RESULT_RECOVERY is a toggle, not a stage bean: search-api calls
+        // the recovery endpoint itself after a real search comes back empty.
+        if (stageConfigService.isEnabled("ZERO_RESULT_RECOVERY", tenantId, projectId)) {
+            reports.add(new PipelinePreview.StageReport(
+                "ZERO_RESULT_RECOVERY", PipelineStage.StageGroup.POST_QUERY.name(),
+                stageConfigService.orderOf("ZERO_RESULT_RECOVERY", tenantId, projectId, 30),
+                PipelinePreview.Status.NOT_APPLICABLE,
+                "Not run in preview — the search app calls it only after a real search returns zero results",
+                null, 0));
+        }
+
+        return new PipelinePreview(ctx.getEnrichedQuery(), totalMs, reports);
+    }
+
+    private static PipelinePreview.StageReport report(PipelineStageConfigService.StagePlan p,
+                                                      List<PipelineContext.StageTrace> ts) {
+        PipelineStage st = p.stage();
+        String group = st.group().name();
+        if (ts == null || ts.isEmpty()) {
+            return new PipelinePreview.StageReport(st.name(), group, p.order(),
+                PipelinePreview.Status.RAN, "Ran (no details recorded)", null, 0);
+        }
+        PipelineContext.StageTrace last = ts.get(ts.size() - 1);
+        String message = ts.stream().map(PipelineContext.StageTrace::outputSummary)
+            .filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.joining("; "));
+        long ms = ts.stream().mapToLong(PipelineContext.StageTrace::durationMs).sum();
+        PipelinePreview.Status status;
+        if (message.startsWith("error")) status = PipelinePreview.Status.ERROR;
+        else if (last.skipped()) status = PipelinePreview.Status.NOT_NEEDED;
+        else status = PipelinePreview.Status.RAN;
+        return new PipelinePreview.StageReport(st.name(), group, p.order(), status,
+            message, ts.get(0).inputSummary(), ms);
+    }
+
+    private PipelineContext run(String query, String engineType, String zone,
+                                String sessionId,
+                                java.util.Map<String, String> selectedFacets) {
         long start = System.currentTimeMillis();
 
         PipelineContext ctx = new PipelineContext(
@@ -95,11 +161,12 @@ public class QueryPipelineOrchestrator {
         }
 
         mergeExtraction(ctx, result);
+        ctx.setEnrichedQuery(result);
 
         log.debug("Pipeline complete query='{}' stages={} took={}ms",
             query, ctx.getTraces().size(), System.currentTimeMillis() - start);
 
-        return result;
+        return ctx;
     }
 
     // ── Internal ──────────────────────────────────────────────────────────────
