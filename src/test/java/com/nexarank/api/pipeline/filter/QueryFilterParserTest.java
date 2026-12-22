@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * NR-TBD: QueryFilterParser is applied as a HARD filter, so false positives
+ * NR-209: QueryFilterParser is applied as a HARD filter, so false positives
  * (hiding valid products) matter more than misses. Several cases below are
  * the exact queries gemma3:1b got wrong when this was prototyped as an LLM
  * prompt — "below $15" read as a minimum, invented ratings, etc.

@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * NR-TBD: deterministic extraction of price and rating constraints from a
+ * NR-209: deterministic extraction of price and rating constraints from a
  * natural-language query ("boots under $100", "drill rated 4 stars and up").
  *
  * Deliberately pattern-based, not LLM-based: tested against gemma3:1b, the

@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
- * NR-TBD: cached view of the tenant's facet fields and their live values, for
+ * NR-209: cached view of the tenant's facet fields and their live values, for
  * the FILTER_EXTRACTION and LLM_CATEGORY_INFERENCE stages.
  *
  * Both stages run on every enrich() call, which has a <20ms p99 budget for the

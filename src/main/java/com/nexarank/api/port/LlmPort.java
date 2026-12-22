@@ -48,7 +48,7 @@ public interface LlmPort {
     String classify(String query, String promptTemplate, LlmConfig config);
 
     /**
-     * NR-TBD: run an already-fully-built prompt and return the model's raw text
+     * NR-209: run an already-fully-built prompt and return the model's raw text
      * (trimmed), or null on failure/empty response. Unlike rewrite()/classify()
      * this does no template substitution and no response cleanup — the caller
      * owns both, because the expected output shape is caller-specific (e.g.

@@ -147,7 +147,7 @@ public class LlmConfig {
             "Respond with only the single label word.\n\n" +
             "Query: %s\nProduct: {{PRODUCT}}\nLabel:",
 
-            // NR-TBD: %s is the query, {{CATEGORIES}} is replaced with a "- value"
+            // NR-209: %s is the query, {{CATEGORIES}} is replaced with a "- value"
             // bullet list of the catalog's own category values. The answer is only
             // used if it exactly names one of those values.
             PROMPT_KEY_CATEGORY_INFERENCE,

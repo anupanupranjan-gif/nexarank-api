@@ -133,7 +133,7 @@ public class PipelineContext {
     public Object getMetadata(String key)                { return metadata.get(key); }
     private String preRewriteQuery;
 
-    // NR-TBD: hard filters from FILTER_EXTRACTION, and soft boosts from
+    // NR-209: hard filters from FILTER_EXTRACTION, and soft boosts from
     // LLM_CATEGORY_INFERENCE. Both are merged into the final EnrichedQuery by
     // QueryPipelineOrchestrator, independent of whether any rule matched.
     private ExtractedFilters extractedFilters;

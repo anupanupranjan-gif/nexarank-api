@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * NR-TBD: turns constraints written into the query text into structured,
+ * NR-209: turns constraints written into the query text into structured,
  * HARD filters the search engine can apply:
  *
  *   "columbia waterproof boots under $100 rated 4 stars and up"

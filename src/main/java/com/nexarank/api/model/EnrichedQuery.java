@@ -109,7 +109,7 @@ public class EnrichedQuery {
     public Integer getMaxPerCategory() { return maxPerCategory; }
     public void setMaxPerCategory(Integer maxPerCategory) { this.maxPerCategory = maxPerCategory; }
 
-    // NR-TBD: hard filters extracted from the query text by FILTER_EXTRACTION
+    // NR-209: hard filters extracted from the query text by FILTER_EXTRACTION
     // (null when the stage is disabled or found nothing). Additive field —
     // older SDKs ignore it (@JsonIgnoreProperties(ignoreUnknown = true)).
     private ExtractedFilters extractedFilters;

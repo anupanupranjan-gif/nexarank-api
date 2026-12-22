@@ -8,7 +8,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** NR-TBD: the model's answer is only used when it names a real catalog category. */
+/** NR-209: the model's answer is only used when it names a real catalog category. */
 class LlmCategoryInferenceStageTest {
 
     private static final List<String> CATS =

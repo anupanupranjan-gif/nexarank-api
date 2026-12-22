@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * NR-TBD: finds a catalog brand mentioned in the query ("columbia rain jacket"
+ * NR-209: finds a catalog brand mentioned in the query ("columbia rain jacket"
  * -> "Columbia"). Only exact, whole-word matches against brand values that
  * actually exist in the engine — so the result is safe to apply as a hard
  * filter: it can never name a brand the catalog doesn't carry.

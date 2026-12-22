@@ -105,7 +105,7 @@ public class QueryPipelineOrchestrator {
     // ── Internal ──────────────────────────────────────────────────────────────
 
     /**
-     * NR-TBD: FILTER_EXTRACTION / LLM_CATEGORY_INFERENCE run in PRE_QUERY, but
+     * NR-209: FILTER_EXTRACTION / LLM_CATEGORY_INFERENCE run in PRE_QUERY, but
      * the EnrichedQuery is only built later by RuleApplicationStage (or the
      * passthrough fallback) — so their output is attached here, once, for every
      * path, whether or not any merch rule matched.

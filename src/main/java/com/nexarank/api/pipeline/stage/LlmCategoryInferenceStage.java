@@ -18,7 +18,7 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
- * NR-TBD: asks the tenant's LLM which catalog category a query belongs to
+ * NR-209: asks the tenant's LLM which catalog category a query belongs to
  * ("waterproof hiking boots" -> "Sports & Outdoors") and emits it as a SOFT
  * boost on the category field — never a filter.
  *
