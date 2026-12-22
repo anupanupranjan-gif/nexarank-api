@@ -71,7 +71,7 @@ public class LlmQueryRewriteStage implements PipelineStage {
 
         try {
             LlmPort adapter = adapterFactory.getAdapter(config);
-            String rewritten = adapter.rewrite(
+            String raw = adapter.rewrite(
                 input,
                 config.getEffectivePromptTemplate(LlmConfig.PROMPT_KEY_REWRITE),
                 config
@@ -79,13 +79,25 @@ public class LlmQueryRewriteStage implements PipelineStage {
 
             long took = System.currentTimeMillis() - start;
 
+            // The rewrite is sent to the search engine (as expandedQuery), so
+            // chatty or overlong model output must never get through.
+            String rewritten = RewriteSanitizer.clean(raw);
+            if (rewritten == null) {
+                log.info("LLM_QUERY_REWRITE rejected unusable output for '{}': '{}' took={}ms",
+                    input, raw, took);
+                context.addTrace(name(), input, "rejected (unusable LLM output)", took, false);
+                return;
+            }
+
             // If LLM returned the same query, nothing to do
-            if (rewritten.equals(input)) {
+            if (rewritten.equalsIgnoreCase(input)) {
+                log.info("LLM_QUERY_REWRITE '{}' -> no change took={}ms", input, took);
                 context.addTrace(name(), input, "no change", took, true);
                 return;
             }
 
             context.setCurrentQuery(rewritten);
+            context.setLlmRewrite(rewritten);
             log.info("LLM_QUERY_REWRITE '{}' -> '{}' took={}ms provider={}",
                 input, rewritten, took, config.getProvider());
             context.addTrace(name(), input, rewritten, took, false);

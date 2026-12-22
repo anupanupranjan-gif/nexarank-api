@@ -111,6 +111,16 @@ public class QueryPipelineOrchestrator {
      * path, whether or not any merch rule matched.
      */
     private void mergeExtraction(PipelineContext ctx, EnrichedQuery result) {
+        // LLM_QUERY_REWRITE: rules match (and the engine adapter builds
+        // expandedQuery) on the pre-rewrite query, so the rewrite never reached
+        // the client. Swap it in here, keeping any SYNONYM terms the rules
+        // appended after the base query.
+        String rewrite = ctx.getLlmRewrite();
+        String expanded = result.getExpandedQuery();
+        String base = ctx.getPreRewriteQuery();
+        if (rewrite != null && expanded != null && base != null && expanded.startsWith(base)) {
+            result.setExpandedQuery(rewrite + expanded.substring(base.length()));
+        }
         if (ctx.getExtractedFilters() != null && !ctx.getExtractedFilters().isEmpty()) {
             result.setExtractedFilters(ctx.getExtractedFilters());
         }

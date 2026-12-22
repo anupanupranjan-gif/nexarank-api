@@ -114,7 +114,8 @@ public class LlmConfig {
      */
     public static final Map<String, String> DEFAULT_PROMPT_TEMPLATES = Map.of(
             PROMPT_KEY_REWRITE,
-            "eCommerce search keywords for: %s\nKeywords (5 words max):",
+            "Rewrite this shopping search as a short keyword query (max 6 words). " +
+            "Reply with the keywords only, no explanation.\nSearch: %s\nKeywords:",
 
             PROMPT_KEY_CLASSIFICATION,
             "Classify the eCommerce search intent of the query into exactly one label.\n" +

@@ -144,6 +144,11 @@ public class PipelineContext {
     public List<EnrichedQuery.BoostInstruction> getInferredBoosts() { return inferredBoosts; }
     public void addInferredBoost(EnrichedQuery.BoostInstruction b) { inferredBoosts.add(b); }
 
+    private String llmRewrite;
+    /** Accepted LLM_QUERY_REWRITE output, or null when no rewrite was applied. */
+    public String getLlmRewrite() { return llmRewrite; }
+    public void setLlmRewrite(String q) { this.llmRewrite = q; }
+
     public String getPreRewriteQuery() { return preRewriteQuery != null ? preRewriteQuery : currentQuery; }
     public void setPreRewriteQuery(String q) { this.preRewriteQuery = q; }
 }

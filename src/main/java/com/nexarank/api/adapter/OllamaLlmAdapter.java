@@ -45,6 +45,13 @@ public class OllamaLlmAdapter implements LlmPort {
         }
     }
 
+    /**
+     * Ollama unloads an idle model after 5 minutes by default; the reload makes
+     * the first search afterwards slow enough to blow search-api's enrich
+     * timeout, which drops ALL enrichment. Keep the model resident longer.
+     */
+    private static final String KEEP_ALIVE = "30m";
+
     @Override
     public String rewrite(String query, String promptTemplate, LlmConfig config) {
         try {
@@ -54,9 +61,10 @@ public class OllamaLlmAdapter implements LlmPort {
                 "model",  config.getModel(),
                 "prompt", prompt,
                 "stream", false,
+                "keep_alive", KEEP_ALIVE,
                 "options", Map.of(
-                    "temperature", 0.3,
-                    "num_predict", 60
+                    "temperature", 0.0,
+                    "num_predict", 24
                 )
             ));
 
@@ -124,6 +132,7 @@ public class OllamaLlmAdapter implements LlmPort {
                 "model",  config.getModel(),
                 "prompt", prompt,
                 "stream", false,
+                "keep_alive", KEEP_ALIVE,
                 "options", Map.of(
                     "temperature", 0.1,
                     "num_predict", 15
@@ -175,6 +184,7 @@ public class OllamaLlmAdapter implements LlmPort {
                 "model",  config.getModel(),
                 "prompt", prompt,
                 "stream", false,
+                "keep_alive", KEEP_ALIVE,
                 "options", Map.of(
                     "temperature", temperature,
                     "num_predict", maxTokens

@@ -108,6 +108,7 @@ public class LlmCategoryInferenceStage implements PipelineStage {
 
             String chosen = pick(raw, candidates);
             if (chosen == null) {
+                log.info("LLM_CATEGORY_INFERENCE '{}' -> no confident category took={}ms", query, took);
                 context.addTrace(name(), query, "no confident category ('" + raw + "')", took, false);
                 return;
             }
